@@ -1,4 +1,4 @@
-{ config, pkgs, alacrittyPkgs, unstablePkgs ? pkgs, chatgptPkgs ? pkgs, ... }:
+{ config, pkgs, alacrittyPkgs, unstablePkgs ? pkgs, ... }:
 
 {
   home.pointerCursor = {
@@ -108,7 +108,6 @@ bar {
     pkgs.google-chrome
     pkgs.blender
     unstablePkgs.obsidian
-    chatgptPkgs.chatgpt
     pkgs.slack
     pkgs.spotify
     # https://github.com/alacritty/alacritty/issues/8907

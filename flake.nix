@@ -6,7 +6,6 @@
     # Alacritty 0.16.1: avoid the X11/fcitx5 input regression in 0.17.0.
     nixpkgs-alacritty.url = "github:NixOS/nixpkgs/25f538306313eae3927264466c70d7001dcea1df";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-chatgpt.url = "github:Moraxyc/nixpkgs/chatgpt-linux";
 
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
@@ -14,7 +13,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-alacritty, nixpkgs-unstable, nixpkgs-chatgpt, home-manager, ... }: {
+  outputs = { self, nixpkgs, nixpkgs-alacritty, nixpkgs-unstable, home-manager, ... }: {
     nixosModules = {
       dev-shell = { config, lib, pkgs, ... }: {
         imports = [
@@ -38,11 +37,6 @@
 
         home-manager.extraSpecialArgs.alacrittyPkgs = import nixpkgs-alacritty {
           system = pkgs.stdenv.hostPlatform.system;
-        };
-
-        home-manager.extraSpecialArgs.chatgptPkgs = import nixpkgs-chatgpt {
-          system = pkgs.stdenv.hostPlatform.system;
-          config.allowUnfree = true;
         };
       };
 
