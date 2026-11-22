@@ -108,6 +108,7 @@ bar {
     pkgs.google-chrome
     pkgs.blender
     unstablePkgs.obsidian
+    unstablePkgs.chatgpt
     pkgs.slack
     pkgs.spotify
     # https://github.com/alacritty/alacritty/issues/8907
