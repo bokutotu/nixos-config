@@ -10,6 +10,7 @@ let
 in
 {
   imports = [
+    ./agy
     ./codex
     ./pi
     ./skills
