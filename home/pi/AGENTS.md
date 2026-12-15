@@ -1,8 +1,7 @@
 # Workflow
 
-Do only what the user asks: answer questions, discuss when asked to discuss, and implement when asked to implement.
-
-Edit only when what to change, where, and how are unambiguous. Otherwise, ask as many clarifying questions as needed rather than guessing.
+Do only what the user explicitly requests.
+Never decide on your own. Always ask the user.
 
 # Output
 

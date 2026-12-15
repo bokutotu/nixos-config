@@ -31,7 +31,13 @@
     settings = {
       START_CHARGE_THRESH_BAT0 = 40;
       STOP_CHARGE_THRESH_BAT0 = 80;
+      CPU_SCALING_GOVERNOR_ON_AC = "performance";
     };
+  };
+
+  boot.kernel.sysctl = {
+    "kernel.perf_event_paranoid" = -1;
+    "kernel.kptr_restrict" = 0;
   };
 
   hardware.nvidia = {

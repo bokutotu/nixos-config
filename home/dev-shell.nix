@@ -53,6 +53,7 @@ prefix=${config.home.homeDirectory}/.npm-global
     unstablePkgs.neovim
     pkgs.git
     pkgs.gh
+    pkgs.azure-cli
     pkgs.ripgrep
     pkgs.fd
     pkgs.bubblewrap
