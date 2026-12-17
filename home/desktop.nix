@@ -1,4 +1,4 @@
-{ config, pkgs, alacrittyPkgs, unstablePkgs ? pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   home.pointerCursor = {
@@ -104,15 +104,14 @@ bar {
 
   home.packages = [
     pkgs.firefox
-    unstablePkgs.brave
+    pkgs.brave
     pkgs.google-chrome
     pkgs.blender
-    unstablePkgs.obsidian
-    unstablePkgs.chatgpt
+    pkgs.obsidian
+    pkgs.chatgpt
     pkgs.slack
     pkgs.spotify
-    # https://github.com/alacritty/alacritty/issues/8907
-    alacrittyPkgs.alacritty
+    pkgs.alacritty
     pkgs.dmenu
     pkgs.dunst
     pkgs.i3status

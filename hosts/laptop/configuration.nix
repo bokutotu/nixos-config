@@ -1,5 +1,9 @@
-{ profiles, pkgs, ... }:
+{ config, profiles, pkgs, ... }:
 
+let
+  # Keep the current system and one rollback target.
+  keepGenerations = 2;
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -52,10 +56,24 @@
     };
   };
 
-  boot.loader.systemd-boot.enable = true;
+  nix.settings.auto-optimise-store = true;
+  nix.gc = {
+    automatic = true;
+    dates = "daily";
+  };
+
+  # Prune only the NixOS profile before the standard garbage collector runs.
+  systemd.services.nix-gc.preStart = ''
+    ${config.nix.package}/bin/nix-env --profile /nix/var/nix/profiles/system --delete-generations +${toString keepGenerations}
+  '';
+
+  boot.loader.systemd-boot = {
+    enable = true;
+    configurationLimit = keepGenerations;
+  };
   boot.loader.efi.canTouchEfiVariables = true;
 
   home-manager.users.hikaru._module.args.configurationName = "laptop";
 
-  system.stateVersion = "25.11";
+  system.stateVersion = config.system.nixos.release;
 }

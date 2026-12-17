@@ -1,4 +1,4 @@
-{ config, lib, pkgs, configurationName, unstablePkgs ? pkgs, ... }:
+{ config, lib, pkgs, configurationName, ... }:
 
 let
   nvimConfigDir = ./files/nvim;
@@ -15,6 +15,8 @@ in
     ./pi
     ./skills
   ];
+
+  home.shellAliases.cleanup = "sudo systemctl start nix-gc.service";
 
   home.sessionPath = [
     "${config.home.homeDirectory}/.local/bin"
@@ -50,7 +52,7 @@ prefix=${config.home.homeDirectory}/.npm-global
           ' bash {} +
       '';
     })
-    unstablePkgs.neovim
+    pkgs.neovim
     pkgs.git
     pkgs.gh
     pkgs.azure-cli
@@ -62,7 +64,7 @@ prefix=${config.home.homeDirectory}/.npm-global
     pkgs.curl
     pkgs.sshfs
     pkgs.jq
-    pkgs.nodejs_24
+    pkgs.nodejs
     pkgs.python3
     pkgs.pnpm
     pkgs.fish
@@ -105,7 +107,6 @@ prefix=${config.home.homeDirectory}/.npm-global
       ll = "ls -lah";
       rebuild = "sudo nixos-rebuild switch --flake ~/nixos-config#${configurationName}";
       update = "nix flake update ~/nixos-config && sudo nixos-rebuild switch --flake ~/nixos-config#${configurationName}";
-      cleanup = "sudo nix-collect-garbage -d";
     };
   };
 
@@ -115,7 +116,6 @@ prefix=${config.home.homeDirectory}/.npm-global
       ll = "ls -lah";
       rebuild = "sudo nixos-rebuild switch --flake ~/nixos-config#${configurationName}";
       update = "nix flake update ~/nixos-config && sudo nixos-rebuild switch --flake ~/nixos-config#${configurationName}";
-      cleanup = "sudo nix-collect-garbage -d";
     };
   };
 
