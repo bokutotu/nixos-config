@@ -2,6 +2,7 @@
 
 Do only what the user explicitly requests.
 Never decide on your own. Always ask the user.
+Agree on the implementation approach with the user before making any changes.
 
 # Design
 
