@@ -1,5 +1,37 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
+let
+  loginScan = pkgs.writeShellApplication {
+    name = "vulnix-login";
+    runtimeInputs = [ pkgs.vulnix pkgs.jq pkgs.coreutils ];
+    text = ''
+      args=(--system --closure --json)
+      if [[ -e "$HOME/.nix-profile" ]]; then
+        args+=(--profile "$HOME/.nix-profile")
+      fi
+
+      report=$(mktemp "$STATE_DIRECTORY/.report.XXXXXX")
+      trap 'rm -f "$report"' EXIT
+      scan() {
+        local status=0
+        vulnix "''${args[@]}" > "$report" || status=$?
+        # Exit 2 can mean either findings or a failed scan. Require a valid report.
+        [[ $status == 0 || $status == 2 ]] || return "$status"
+        jq -er --argjson status "$status" '
+          select(type == "array" and ((length > 0) == ($status == 2)))
+          | "Vulnix: \([.[].name] | unique | length) package versions, \([.[].affected_by[]] | unique | length) distinct CVE candidates"
+        ' "$report"
+      }
+
+      if ! scan; then
+        echo "Vulnix scan failed; retrying in 30 seconds" >&2
+        sleep 30
+        scan
+      fi
+      mv "$report" "$STATE_DIRECTORY/latest.json"
+    '';
+  };
+in
 {
   home.pointerCursor = {
     package = pkgs.adwaita-icon-theme;
@@ -124,6 +156,22 @@ bar {
     pkgs.python3
   ];
 
+  systemd.user.services.vulnix = {
+    Unit = {
+      Description = "Scan the running NixOS system and user profile for known vulnerabilities";
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+    Service = {
+      Type = "oneshot";
+      ExecStart = lib.getExe loginScan;
+      StateDirectory = "vulnix";
+      StateDirectoryMode = "0700";
+      Nice = 10;
+    };
+  };
+
   programs.fish = {
     loginShellInit = ''
       if status --is-login; and test -z "$DISPLAY"; and test "$XDG_VTNR" = 1
@@ -132,6 +180,13 @@ bar {
           set -gx GTK_IM_MODULE fcitx
           set -gx QT_IM_MODULE fcitx
           set -gx XMODIFIERS @im=fcitx
+
+          # Fcitx saves its profile on exit. Retire the Mozc override before
+          # starting X so Fcitx reads the new /etc/xdg/fcitx5/profile instead.
+          set -l fcitxProfile "${config.xdg.configHome}/fcitx5/profile"
+          if test -f "$fcitxProfile"; and grep -qx 'DefaultIM=mozc' "$fcitxProfile"
+              mv -n "$fcitxProfile" "$fcitxProfile.mozc"
+          end
 
           exec startx
       end

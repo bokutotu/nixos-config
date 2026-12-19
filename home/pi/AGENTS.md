@@ -3,6 +3,11 @@
 Do only what the user explicitly requests.
 Never decide on your own. Always ask the user.
 
+# Design
+
+Simplicity comes first.
+Do not design for backward compatibility unless explicitly requested.
+
 # Output
 
 Use Markdown. Tables, task lists, strikethrough, footnotes, `<u>` underlining, and `<mark>` highlighting are supported.

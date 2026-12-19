@@ -8,9 +8,15 @@
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    nix-hazkey = {
+      url = "github:aster-void/nix-hazkey";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
-  outputs = { self, nixpkgs, home-manager, ... }: {
+  outputs = { self, nixpkgs, home-manager, nix-hazkey, ... }: {
     nixosModules = {
       dev-shell = { config, lib, ... }: {
         imports = [
@@ -22,7 +28,9 @@
           lib.mkDefault config.networking.hostName;
       };
 
-      desktop = import ./profiles/desktop.nix;
+      desktop = {
+        imports = [ nix-hazkey.nixosModules.hazkey ./profiles/desktop.nix ];
+      };
       nvidia = import ./profiles/nvidia.nix;
 
       gpu-vm = import ./hosts/gpu-vm {
